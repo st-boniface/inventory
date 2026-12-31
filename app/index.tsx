@@ -8,7 +8,6 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect, useMemo, useState } from 'react';
 import {
   KeyboardAvoidingView,
-  Linking,
   Platform,
   Pressable,
   ScrollView,
@@ -33,6 +32,7 @@ import {
   parseInventoryOpenHandoff,
   type InventoryItem,
 } from '../lib/inventory';
+import { openAppLink, useAppLinks } from '../platform/use-app-links';
 
 const STORAGE_KEY = '@example-apps/inventory/items-v1';
 
@@ -89,20 +89,13 @@ export default function InventoryApp() {
     return () => clearTimeout(timer);
   }, [hydrated, items]);
 
-  useEffect(() => {
-    const handleUrl = (url: string) => {
-      const itemId = parseInventoryOpenHandoff(url);
-      if (itemId) {
-        setSelectedItemId(itemId);
-        setMessage('Opened the linked inventory item.');
-      }
-    };
-    void Linking.getInitialURL().then((url) => {
-      if (url) handleUrl(url);
-    });
-    const subscription = Linking.addEventListener('url', ({ url }) => handleUrl(url));
-    return () => subscription.remove();
-  }, []);
+  useAppLinks('inventory', (url) => {
+    const itemId = parseInventoryOpenHandoff(url);
+    if (itemId) {
+      setSelectedItemId(itemId);
+      setMessage('Opened the linked inventory item.');
+    }
+  });
 
   const visibleItems = useMemo(
     () =>
@@ -147,7 +140,7 @@ export default function InventoryApp() {
 
   const openHandoff = (url: string, label: string) => {
     setMessage('');
-    void Linking.openURL(url).catch(() => {
+    void openAppLink(url).catch(() => {
       setMessage(`${label} is not installed or cannot open this handoff here.`);
     });
   };

@@ -32,7 +32,7 @@ Opens in other apps:
 - `documents://add?source=inventory&sourceId=<id>&label=<name>` starts a document record in Household Documents.
 - `eventworkboard://add?source=inventory&sourceId=<id>&label=<name>` offers the item to Event Workboard as something to bring.
 
-Ids stay references: the app that an item comes from keeps owning it. The links work between installed phone apps. In a browser they do nothing yet (moritzbrantner/example-apps#61).
+Ids stay references: the app that an item comes from keeps owning it. In a browser the same links lead to the web versions, for example `inventory://` to `https://st-boniface.github.io/inventory/#`. What follows the `#` stays in the browser.
 
 ## Development
 
